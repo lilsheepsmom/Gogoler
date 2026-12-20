@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261220T0518Z-tag-roles-merged">
+<meta name="build-version" content="20261220T0539Z-share-url-dynamic">
 <title>待辦事項地圖（共編版）</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -590,7 +590,7 @@ ul.timeline{padding-top:12px}
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261220T0518Z-tag-roles-merged";
+var BUILD_VERSION = "20261220T0539Z-share-url-dynamic";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -1907,6 +1907,9 @@ function submitForm(){
    Whoever opens it still needs their own password to get in. */
 var SHARE_URL = "https://iceland-todo-map.web.app/";
 function shareUrl(){
+  /* Share the address this copy is actually served from, so the link
+     follows the site if the GitHub username or repo is renamed. */
+  if(/^https?:$/.test(location.protocol)) return location.origin + location.pathname;
   return SHARE_URL;
 }
 function openShare(){
