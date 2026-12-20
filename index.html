@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261220T0539Z-share-url-dynamic">
-<title>待辦事項地圖（共編版）</title>
+<meta name="build-version" content="20261220T0546Z-remember-login">
+<title>待辦事項地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
@@ -590,7 +590,7 @@ ul.timeline{padding-top:12px}
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261220T0539Z-share-url-dynamic";
+var BUILD_VERSION = "20261220T0546Z-remember-login";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -691,30 +691,34 @@ function roomFromUrl(){
    PASSWORD_ENTRIES). The decrypted room id + nickname are remembered
    on this device so returning users go straight in; logout clears
    both. Old ?room= links still join directly (backward compat). */
+
+function cookieGet(k){try{var m=document.cookie.match(new RegExp("(?:^|; )"+k+"=([^;]*)"));return m?decodeURIComponent(m[1]):"";}catch(e){return "";}}
+function cookieSet(k,v){try{document.cookie=k+"="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax";}catch(e){}}
+function cookieDel(k){try{document.cookie=k+"=; max-age=0; path=/; SameSite=Lax";}catch(e){}}
 function normalizeNickname(n){ return String(n==null?"":n).trim(); }
 function storedRoom(){
   try{
-    var r=localStorage.getItem("todo-map-room")||"";
+    var r=localStorage.getItem("todo-map-room")||cookieGet("todo-map-room")||"";
     return /^[A-Za-z0-9_-]{16,128}$/.test(r) ? r : null;
   }catch(e){ return null; }
 }
 var urlRoomId = roomFromUrl();
 var roomId = urlRoomId || storedRoom();
 var nickname = "";
-try{ nickname = normalizeNickname(localStorage.getItem("todo-map-nickname")||""); }catch(e){}
+try{ nickname = normalizeNickname(localStorage.getItem("todo-map-nickname")||cookieGet("todo-map-nickname")||""); }catch(e){}
 function saveNickname(n){
   nickname=normalizeNickname(n);
-  try{ localStorage.setItem("todo-map-nickname",nickname); }catch(e){}
+  try{ localStorage.setItem("todo-map-nickname",nickname); }catch(e){} cookieSet("todo-map-nickname",nickname);
   renderSync();
 }
 function rememberEntry(id){
-  try{ localStorage.setItem("todo-map-room",id); }catch(e){}
+  try{ localStorage.setItem("todo-map-room",id); }catch(e){} cookieSet("todo-map-room",id);
 }
 function clearSavedEntry(){
   nickname=""; roomId=null;
   try{
-    localStorage.removeItem("todo-map-room");
-    localStorage.removeItem("todo-map-nickname");
+    localStorage.removeItem("todo-map-room"); cookieDel("todo-map-room");
+    localStorage.removeItem("todo-map-nickname"); cookieDel("todo-map-nickname");
   }catch(e){}
   renderSync();
 }
@@ -1933,7 +1937,7 @@ var nickCallback=null;
 function askNickname(cb){
   nickCallback=cb||null;
   $("nickInput").value=nickname;
-  $("nickSaveBtn").textContent=nickname?"儲存暱稱":"開始共編";
+  $("nickSaveBtn").textContent=nickname?"儲存暱稱":"開始";
   $("nickOverlay").classList.add("open");
   setTimeout(function(){ $("nickInput").focus(); },80);
 }
@@ -1952,7 +1956,7 @@ function logout(){
 function showScreen(html){ var s=$("screen"); s.innerHTML=html; s.classList.add("open"); }
 function hideScreen(){ $("screen").classList.remove("open"); $("screen").innerHTML=""; }
 function setupScreen(){
-  showScreen('<div class="screenCard"><h1>🧳 冰荷時期 · 共編版</h1>'+
+  showScreen('<div class="screenCard"><h1>🧳 冰荷時期</h1>'+
     '<p>這是給同行友人一起編輯的行程地圖。還差最後一步：把 Firebase 設定貼進來，共編就會啟用。</p>'+
     '<ol><li>到 Firebase 主控台建立專案，啟用 <b>Firestore</b> 與 <b>Authentication → 匿名登入</b></li>'+
     '<li>貼上 Firestore 安全規則（房間代碼保護）</li>'+
@@ -1965,7 +1969,7 @@ function setupScreen(){
   });
 }
 function landingScreen(){
-  showScreen('<div class="screenCard"><h1>🧳 冰荷時期 · 共編版</h1>'+
+  showScreen('<div class="screenCard"><h1>🧳 冰荷時期</h1>'+
     '<p>輸入你的密碼和暱稱就能進來一起看、一起改，修改會即時同步給所有人。不用註冊。</p>'+
     '<label class="field"><span>暱稱（會顯示在你改過的項目上）</span><input id="landNick" maxlength="20" autocomplete="nickname" placeholder="例如：育瑄" value="'+esc(nickname)+'"></label>'+
     '<label class="field"><span>密碼</span><input id="landPassword" type="password" autocomplete="current-password" placeholder="輸入你的密碼"></label>'+
