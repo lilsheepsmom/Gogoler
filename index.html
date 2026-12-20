@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261220T0601Z-control-heights">
+<meta name="build-version" content="20261220T0605Z-lodging-pin">
 <title>待辦事項地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -565,6 +565,16 @@ html:not([data-theme="light"]) .todo-pin.on::after{border-color:rgba(143,216,184
 .searchRow input{height:40px}
 #clearSearch{height:40px;width:36px}
 #filterBtn{height:40px;min-height:40px}
+
+/* lodging pins: purple, distinct from blue stops / red selected */
+.todo-pin.lodging{background:#7b1fa2;color:#fff;border:2px solid #fff}
+html[data-theme="light"] .todo-pin.lodging{background:#9334e6;color:#fff;border:2px solid #fff}
+.todo-pin.lodging.on{background:#d93025}
+html:not([data-theme="light"]) .todo-pin.lodging.on{background:var(--accent);color:var(--on-accent)}
+.badge.lodging{background:#f3e8fd;color:#7b1fa2}
+html:not([data-theme="light"]) .badge.lodging{background:#3a2a4a;color:#d3a6f5}
+.badge.lodging.sel{background:#d93025;color:#fff}
+html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color:var(--on-accent)}
 </style>
 </head>
 <body>
@@ -671,7 +681,7 @@ html:not([data-theme="light"]) .todo-pin.on::after{border-color:rgba(143,216,184
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261220T0601Z-control-heights";
+var BUILD_VERSION = "20261220T0605Z-lodging-pin";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -1454,7 +1464,7 @@ function refreshDayPopover(){
 function cardHtml(t,seq){
   var photo=photoFor(t), ph=placeholderFor(t), snippet=notesSnippet(t);
   var html='<li class="stop'+(confirmDeleteId===t.id?" confirming":"")+'" data-row="'+esc(t.id)+'" tabindex="0" aria-label="'+esc(t.title)+'（長按顯示編輯／刪除，長按後拖曳排序，也可用上下方向鍵移動）">';
-  if(seq!=null) html+='<span class="badge'+(t.id===selectedId?" sel":t.done?" done":"")+'">'+seq+'</span>';
+  if(seq!=null) html+='<span class="badge'+(hasRoleTag(t,"lodging")?" lodging":"")+(t.id===selectedId?" sel":t.done?" done":"")+'">'+seq+'</span>';
   html+='<div class="card'+(t.id===selectedId?" sel":"")+'"><div class="cardMain">';
   html+='<button type="button" class="thumbBtn" data-action="select" data-id="'+esc(t.id)+'" aria-label="在地圖上看：'+esc(t.title)+'">';
   if(photo) html+='<img class="thumb" src="'+photo+'" alt="'+esc(t.title)+'" loading="lazy" data-ph="'+esc(ph[0])+'" data-phbg="'+esc(ph[1])+'" onerror="thumbFallback(this)">';
@@ -1578,7 +1588,7 @@ function renderMarkers(){
   var seqs=seqMap();
   visibleTodos().filter(function(t){return t.lat!=null&&t.lng!=null}).forEach(function(t){
     var seq=seqs[t.id];
-    var icon=L.divIcon({className:"",html:'<div class="todo-pin'+(t.done?" done":"")+(t.id===selectedId?" on":"")+'">'+(seq!=null?seq:"•")+'</div>',iconSize:t.id===selectedId?[44,44]:[30,30],iconAnchor:t.id===selectedId?[22,22]:[15,15]});
+    var icon=L.divIcon({className:"",html:'<div class="todo-pin'+(hasRoleTag(t,"lodging")?" lodging":"")+(t.done?" done":"")+(t.id===selectedId?" on":"")+'">'+(seq!=null?seq:"•")+'</div>',iconSize:t.id===selectedId?[44,44]:[30,30],iconAnchor:t.id===selectedId?[22,22]:[15,15]});
     var marker=L.marker([t.lat,t.lng],{icon:icon,title:t.title,zIndexOffset:t.id===selectedId?1000:0}).addTo(markerLayer);
     marker.on("click",function(){
       selectedId=t.id;
