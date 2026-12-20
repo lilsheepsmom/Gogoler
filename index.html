@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261220T1703Z-tabbar-scroll-lock">
+<meta name="build-version" content="20261220T1706Z-form-btn-height">
 <title>待辦事項地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -580,6 +580,13 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 #dateTabs{overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:none;touch-action:pan-x;scrollbar-width:none}
 #panelHead{touch-action:pan-x}
 #list{overscroll-behavior:contain}
+
+/* fix: 36px header-button height must not shrink form buttons */
+.btn{height:auto}
+.headBtns .btn{height:36px;min-height:36px}
+.customTagRow{align-items:stretch}
+.customTagRow input{height:52px;min-height:52px;margin:0}
+.customTagRow .btn{height:52px;min-height:52px;align-self:stretch}
 </style>
 </head>
 <body>
@@ -686,7 +693,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261220T1703Z-tabbar-scroll-lock";
+var BUILD_VERSION = "20261220T1706Z-form-btn-height";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
