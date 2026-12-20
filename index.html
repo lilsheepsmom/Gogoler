@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261220T0550Z-light-theme">
+<meta name="build-version" content="20261220T0556Z-pin-highlight">
 <title>待辦事項地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -548,6 +548,13 @@ html[data-theme="light"] .tagMgrBtns button.primary{background:#1a73e8;color:#ff
 html[data-theme="light"] .tagMgrInput{background:#f1f3f4;border-color:#dadce0;color:#202124}
 html[data-theme="light"] .tagMgrConfirm{color:#d93025}
 #themeBtn{height:28px;min-height:28px;padding:0 10px;border-radius:999px;background:var(--chip);color:var(--text);font-size:14px;line-height:1;display:inline-flex;align-items:center}
+
+/* selected pin: bigger + pulsing ring so the clicked item is obvious */
+.todo-pin.on{width:44px;height:44px;font-size:17px;position:relative}
+.todo-pin.on::after{content:"";position:absolute;inset:-10px;border-radius:999px;border:3px solid rgba(217,48,37,.75);animation:pinPulse 1.4s ease-out infinite}
+html:not([data-theme="light"]) .todo-pin.on::after{border-color:rgba(143,216,184,.8)}
+@keyframes pinPulse{0%{transform:scale(.65);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.card{cursor:pointer}
 </style>
 </head>
 <body>
@@ -654,7 +661,7 @@ html[data-theme="light"] .tagMgrConfirm{color:#d93025}
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261220T0550Z-light-theme";
+var BUILD_VERSION = "20261220T0556Z-pin-highlight";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -1561,8 +1568,8 @@ function renderMarkers(){
   var seqs=seqMap();
   visibleTodos().filter(function(t){return t.lat!=null&&t.lng!=null}).forEach(function(t){
     var seq=seqs[t.id];
-    var icon=L.divIcon({className:"",html:'<div class="todo-pin'+(t.done?" done":"")+(t.id===selectedId?" on":"")+'">'+(seq!=null?seq:"•")+'</div>',iconSize:t.id===selectedId?[38,38]:[30,30],iconAnchor:t.id===selectedId?[19,19]:[15,15]});
-    var marker=L.marker([t.lat,t.lng],{icon:icon,title:t.title}).addTo(markerLayer);
+    var icon=L.divIcon({className:"",html:'<div class="todo-pin'+(t.done?" done":"")+(t.id===selectedId?" on":"")+'">'+(seq!=null?seq:"•")+'</div>',iconSize:t.id===selectedId?[44,44]:[30,30],iconAnchor:t.id===selectedId?[22,22]:[15,15]});
+    var marker=L.marker([t.lat,t.lng],{icon:icon,title:t.title,zIndexOffset:t.id===selectedId?1000:0}).addTo(markerLayer);
     marker.on("click",function(){
       selectedId=t.id;
       if(!isDesktop()) sheetLevel=1;
@@ -1572,7 +1579,10 @@ function renderMarkers(){
     });
   });
 }
-function flyTo(t){ if(map&&t.lat!=null) map.flyTo([t.lat,t.lng],Math.max(map.getZoom(),11),{duration:.8}); }
+function flyTo(t){ if(!map||t.lat==null) return; var z=Math.max(map.getZoom(),11); map.flyTo([t.lat,t.lng],z,{duration:.8});
+  setTimeout(function(){ var p=$("panel").getBoundingClientRect();
+    if(isDesktop()) map.panBy([-Math.round(p.width/2),0],{animate:true});
+    else map.panBy([0,Math.round(p.height/2)],{animate:true}); },850); }
 
 /* ---------- weather + aurora (client-side) ---------- */
 var WEATHER_LABELS={0:"晴天",1:"大致晴朗",2:"多雲時晴",3:"陰天",45:"霧",48:"霧淞",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"凍毛毛雨",57:"凍毛毛雨",61:"小雨",63:"雨",65:"大雨",66:"凍雨",67:"凍雨",71:"小雪",73:"雪",75:"大雪",77:"雪粒",80:"陣雨",81:"陣雨",82:"強陣雨",85:"陣雪",86:"強陣雪",95:"雷雨",96:"雷雨夾雹",99:"雷雨夾雹"};
@@ -2299,7 +2309,7 @@ document.addEventListener("click",function(e){
     renderFormTags(); return;
   }
   var act=e.target.closest("[data-action]");
-  if(!act) return;
+  if(!act){ var row=e.target.closest("[data-row]"); if(row&&!e.target.closest("a,button")){ var rt=byId(row.getAttribute("data-row")); if(rt){ selectedId=rt.id; render(); flyTo(rt); } } return; }
   var action=act.getAttribute("data-action"), id=act.getAttribute("data-id"), t=id?byId(id):null;
   if(action==="select"&&t){ selectedId=t.id; render(); flyTo(t); }
   else if(action==="lodging"&&t){
