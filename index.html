@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261221T1615Z-geocode-near">
+<meta name="build-version" content="20261221T1628Z-thumb-gmaps">
 <title>Gogoler</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -652,7 +652,6 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
       <div class="customTagRow"><input id="fCustomTag" maxlength="20" placeholder="自訂標籤，例如：充電" aria-label="自訂標籤" autocomplete="off"><button class="btn ghost" id="addTagBtn" type="button">加入標籤</button></div>
     </div>
     <label class="field"><span>備註</span><textarea id="fNotes" maxlength="2000" rows="4" placeholder="🚗45m · ⚡ 充電 · ⏰ 打烊時間…"></textarea></label>
-    <p class="fieldHelp">開頭寫 🚗45m 或 🚶10m 會變成車程。</p>
     <label class="field"><span>地點名稱</span><input id="fPlace" maxlength="200" placeholder="例如：Perlan, Reykjavík" autocomplete="off"></label>
     <label class="field"><span>Google Maps 連結</span><input id="fMapsUrl" type="url" inputMode="url" maxlength="2000" placeholder="貼上 Google Maps 分享連結" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="fieldHelp">貼上連結會自動定位到地圖。</p>
@@ -699,7 +698,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261221T1615Z-geocode-near";
+var BUILD_VERSION = "20261221T1628Z-thumb-gmaps";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -1490,10 +1489,10 @@ function cardHtml(t,seq){
   var html='<li class="stop'+(confirmDeleteId===t.id?" confirming":"")+'" data-row="'+esc(t.id)+'" tabindex="0" aria-label="'+esc(t.title)+'（長按顯示編輯／刪除，長按後拖曳排序，也可用上下方向鍵移動）">';
   if(seq!=null) html+='<span class="badge'+(hasRoleTag(t,"lodging")?" lodging":"")+(t.id===selectedId?" sel":t.done?" done":"")+'">'+seq+'</span>';
   html+='<div class="card'+(t.id===selectedId?" sel":"")+'"><div class="cardMain">';
-  html+='<button type="button" class="thumbBtn" data-action="select" data-id="'+esc(t.id)+'" aria-label="在地圖上看：'+esc(t.title)+'">';
+  html+='<a class="thumbBtn" href="'+esc(gmapsUrl(t))+'" target="_blank" rel="noopener noreferrer" aria-label="在 Google Maps 開啟：'+esc(t.title)+'">';
   if(photo) html+='<img class="thumb" src="'+photo+'" alt="'+esc(t.title)+'" loading="lazy" data-ph="'+esc(ph[0])+'" data-phbg="'+esc(ph[1])+'" onerror="thumbFallback(this)">';
   else html+='<span class="thumbPh" style="background:'+ph[1]+'" aria-hidden="true">'+ph[0]+'</span>';
-  html+='</button>';
+  html+='</a>';
   html+='<div class="cardText"><button type="button" class="cardTitleBtn" data-action="select" data-id="'+esc(t.id)+'">';
   var sch=currentSchedule[t.id]||{eff:null,auto:false};
   if(t.date||t.arrivalTime||stayShown(t)!=null)
