@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261221T1511Z-auto-leg-recalc">
+<meta name="build-version" content="20261221T1615Z-geocode-near">
 <title>Gogoler</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -699,7 +699,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261221T1511Z-auto-leg-recalc";
+var BUILD_VERSION = "20261221T1615Z-geocode-near";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -1061,18 +1061,24 @@ function parseCoords(text){
    Resolves {lat,lng}, or null on no result / HTTP error / network
    failure / ~6s timeout; never rejects, so the save flow can always
    proceed (keeping any existing pin) and warn the user. */
-function geocodeByName(name){
+function geocodeByName(name,near){
   var q=String(name||"").trim();
   if(!q) return Promise.resolve(null);
   var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
-  var lookup=fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(q),
-      ctrl?{signal:ctrl.signal}:undefined)
+  var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q="+encodeURIComponent(q);
+  if(near&&near.lat!=null) url+="&viewbox="+(near.lng-2)+","+(near.lat+1)+","+(near.lng+2)+","+(near.lat-1);
+  var lookup=fetch(url,ctrl?{signal:ctrl.signal}:undefined)
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(list){
       if(!list||!list.length) return null;
-      var lat=parseFloat(list[0].lat), lng=parseFloat(list[0].lon);
-      if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
-      return {lat:lat,lng:lng};
+      var cands=list.map(function(x){return{lat:parseFloat(x.lat),lng:parseFloat(x.lon)};})
+        .filter(function(c){return isFinite(c.lat)&&isFinite(c.lng)&&Math.abs(c.lat)<=90&&Math.abs(c.lng)<=180;});
+      if(!cands.length) return null;
+      if(near&&near.lat!=null){
+        cands.sort(function(a,b){return distMeters(near,a)-distMeters(near,b);});
+        if(distMeters(near,cands[0])>400000) return null;
+      }
+      return cands[0];
     })
     .catch(function(){ return null; });
   var timeout=new Promise(function(resolve){
@@ -2030,7 +2036,7 @@ function submitForm(){
        name is sent to OpenStreetMap. On failure the existing pin is
        kept (a new item stays pin-less) and the user is told. */
     setSaveBusy(true,submitId);
-    geocodeByName(place||title).then(function(hit){
+    geocodeByName(place||title,(function(){var all=orderedTodos().filter(function(x){return x.date===fields.date&&x.lat!=null&&x.id!==submitId;});return all.length?all[all.length-1]:null;})()).then(function(hit){
       setSaveBusy(false,submitId);
       if(hit){ fields.lat=hit.lat; fields.lng=hit.lng; }
       commitForm(submitId,fields,arrivalAuto,!hit);
