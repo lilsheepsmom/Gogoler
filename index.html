@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261221T0441Z-custom-tag-align">
-<title>待辦事項地圖</title>
+<meta name="build-version" content="20261221T1401Z-gogoler-name">
+<title>Gogoler</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
@@ -603,7 +603,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
   <button id="handle" type="button" aria-label="拖曳調整清單高度，或點按展開／收合清單" aria-expanded="false"><span class="bar"></span><span class="chev" id="handleChev">⌄</span></button>
   <div id="panelHead">
     <div class="titleRow">
-      <h1>冰荷時期</h1><span class="count" id="doneCount"></span>
+      <h1>Gogoler</h1><span class="count" id="doneCount"></span>
       <span class="headBtns">
         <button id="themeBtn" type="button" aria-label="切換深色或淺色模式">☀️</button>
         <button class="btn ghost" id="shareBtn" type="button">分享</button>
@@ -699,7 +699,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261221T0441Z-custom-tag-align";
+var BUILD_VERSION = "20261221T1401Z-gogoler-name";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -2068,7 +2068,7 @@ function logout(){
 function showScreen(html){ var s=$("screen"); s.innerHTML=html; s.classList.add("open"); }
 function hideScreen(){ $("screen").classList.remove("open"); $("screen").innerHTML=""; }
 function setupScreen(){
-  showScreen('<div class="screenCard"><h1>🧳 冰荷時期</h1>'+
+  showScreen('<div class="screenCard"><h1>🧳 Gogoler</h1>'+
     '<p>這是給同行友人一起編輯的行程地圖。還差最後一步：把 Firebase 設定貼進來，共編就會啟用。</p>'+
     '<ol><li>到 Firebase 主控台建立專案，啟用 <b>Firestore</b> 與 <b>Authentication → 匿名登入</b></li>'+
     '<li>貼上 Firestore 安全規則（房間代碼保護）</li>'+
@@ -2081,7 +2081,7 @@ function setupScreen(){
   });
 }
 function landingScreen(){
-  showScreen('<div class="screenCard"><h1>🧳 冰荷時期</h1>'+
+  showScreen('<div class="screenCard"><h1>🧳 Gogoler</h1>'+
     '<p>輸入你的密碼和暱稱就能進來一起看、一起改，修改會即時同步給所有人。不用註冊。</p>'+
     '<label class="field"><span>暱稱（會顯示在你改過的項目上）</span><input id="landNick" maxlength="20" autocomplete="nickname" placeholder="例如：育瑄" value="'+esc(nickname)+'"></label>'+
     '<label class="field"><span>密碼</span><input id="landPassword" type="password" autocomplete="current-password" placeholder="輸入你的密碼"></label>'+
