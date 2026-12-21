@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261221T1503Z-gogoler-title-only">
+<meta name="build-version" content="20261221T1511Z-auto-leg-recalc">
 <title>Gogoler</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -699,7 +699,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261221T1503Z-gogoler-title-only";
+var BUILD_VERSION = "20261221T1511Z-auto-leg-recalc";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
@@ -1945,6 +1945,27 @@ function setSaveBusy(busy,submitId){
   var x=document.querySelector("#formOverlay .x");
   if(x) x.disabled=busy;
 }
+
+/* After a location is set from a pasted Google Maps link, recompute
+   travel time to/from same-day neighbours via OSRM routing. */
+function autoRecalcLegs(id){
+  var all=orderedTodos(), idx=-1;
+  for(var i=0;i<all.length;i++) if(all[i].id===id){idx=i;break;}
+  if(idx<0) return;
+  var me=all[idx]; if(me.lat==null||!me.date) return;
+  var pairs=[];
+  if(idx>0&&all[idx-1].date===me.date&&all[idx-1].lat!=null) pairs.push([all[idx-1],me]);
+  if(idx<all.length-1&&all[idx+1].date===me.date&&all[idx+1].lat!=null) pairs.push([me,all[idx+1]]);
+  pairs.forEach(function(pr){
+    var from=pr[0],to=pr[1],mode=to.legMode||"driving";
+    var base=mode==="walking"?"https://routing.openstreetmap.de/routed-foot/route/v1/foot":"https://routing.openstreetmap.de/routed-car/route/v1/driving";
+    fetch(base+"/"+from.lng+","+from.lat+";"+to.lng+","+to.lat+"?overview=false")
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){var rt=d.routes&&d.routes[0];if(d.code!=="Ok"||!rt||rt.duration==null)return;
+        updateTodo(to.id,{legMode:mode,legMinutes:Math.max(1,Math.round(rt.duration/60)),legSource:"osrm-"+mode});})
+      .catch(function(){});
+  });
+}
 function commitForm(submitId,fields,arrivalAuto,pinMissed){
   $("formOverlay").classList.remove("open");
   registerTags(formTags);
@@ -1960,6 +1981,7 @@ function commitForm(submitId,fields,arrivalAuto,pinMissed){
   } else {
     savedId=addTodo(fields);
   }
+  if(!pinMissed&&fields.lat!=null) setTimeout(function(){autoRecalcLegs(savedId);},300);
   if(pinMissed){
     toast("連結已儲存，但查不到地點位置，pin 沒有更新",6000);
   } else if(arrivalAuto){
