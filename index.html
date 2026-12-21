@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build-version" content="20261220T1706Z-form-btn-height">
+<meta name="build-version" content="20261221T0441Z-custom-tag-align">
 <title>待辦事項地圖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -587,6 +587,12 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 .customTagRow{align-items:stretch}
 .customTagRow input{height:52px;min-height:52px;margin:0}
 .customTagRow .btn{height:52px;min-height:52px;align-self:stretch}
+
+/* custom-tag row: input and button exactly same height, tops aligned.
+   Root cause was .formSheet .field input margin-top pushing input down. */
+.customTagRow{display:flex;align-items:stretch;gap:10px}
+.formSheet .customTagRow input,.customTagRow input{flex:1;min-width:0;height:52px;min-height:52px;margin:0;box-sizing:border-box}
+.customTagRow .btn{flex:0 0 auto;height:52px;min-height:52px;margin:0;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -693,7 +699,7 @@ html:not([data-theme="light"]) .badge.lodging.sel{background:var(--accent);color
 "use strict";
 /* Bump BUILD_VERSION (and the matching build-version meta tag) on every
    deploy: open pages poll for it and refresh themselves when it changes. */
-var BUILD_VERSION = "20261220T1706Z-form-btn-height";
+var BUILD_VERSION = "20261221T0441Z-custom-tag-align";
 /* ============================================================
    ★ Firebase 設定（把 firebaseConfig 貼在這裡）★
    Firebase 主控台 → 專案設定 → 你的應用程式 → 網頁應用程式，
